@@ -41,7 +41,10 @@ broken file.
 - SQLite instead of one JSON file when there are many users.
 - Browser tests for the page (it was checked by hand).
 
-## Use of tools
+## Tools used
 
-The saved jobs code, tests and README were written with an AI coding assistant (Claude Code).
-I reviewed the code, ran the tests, and checked the page by hand in a browser.
+- **Node.js 22** (`node:http`, `node:fs`, `node:test`). No packages.
+- **Git and GitHub** for version control.
+- **Chrome** to check the page by hand and take the screenshots.
+- **Claude Code** (AI assistant) drafted the saved jobs code, tests and README. I reviewed them,
+  ran the tests, and checked save, reload and remove in the browser.
