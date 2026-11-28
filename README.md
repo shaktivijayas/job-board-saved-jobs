@@ -1,87 +1,47 @@
-# Job board starter
+# Job board with saved jobs
 
-A small job board for an insiderOne work sample. It is made up: the jobs and
-companies are not real.
+A small job board (Node 20, no packages) where students can save jobs and come back to them.
+The jobs and companies are made up.
 
-## Run it
+## What I built
 
-You need Node 20 or newer. There are no packages to install.
+- A **Save** button on each job. Saved jobs show a greyed-out **Saved** button.
+- A **Saved jobs** list on the same page, each with a **Remove** button.
+- Saved jobs are stored in `data/saved.json` on the server, so they survive a reload or restart.
+- API:
+  - `POST /api/saved` with `{ "jobId": "j1" }`: 201 if newly saved, 200 if already saved (one copy kept).
+  - `GET /api/saved`: the saved jobs with full details.
+  - `DELETE /api/saved/:jobId`: removes the job.
+  - An unknown job id gives a 404 `{ "error": "No job with id \"...\"" }`. A bad body gives a 400.
 
-```
-npm start      # then open http://localhost:3000
-npm test       # runs the tests in test/
-```
-
-## What is here
-
-- `server.js`: the web server. `GET /api/jobs?q=` lists jobs, `GET /` serves the page.
-- `lib/jobs.js`: reading and searching the jobs. Pure functions.
-- `jobs.json`: the jobs.
-- `public/`: the page and its script.
-- `test/`: tests, using Node's built-in test runner.
-
-- `lib/saved.js`: the saved jobs store (a list of job ids in a JSON file).
-- `data/saved.json`: created on the first save. Not in git.
-
-## Saved jobs
-
-### What I built
-
-Students can save jobs they like and come back to them.
-
-- Each job in the list has a **Save** button. Once saved it shows **Saved** and is greyed out.
-- A **Saved jobs** list at the top of the page shows the saved jobs, each with a **Remove** button.
-- Saved jobs are kept in `data/saved.json` on the server, so they are still there after a page
-  reload or a server restart.
-
-The API:
-
-| Request | Result |
+| Before saving | After saving two jobs |
 | --- | --- |
-| `GET /api/saved` | `200` and the saved jobs, in the order they were saved, with full job details |
-| `POST /api/saved` with `{ "jobId": "j1" }` | `201` if newly saved, `200` if it was already saved (one copy is kept). Returns the saved jobs. |
-| `DELETE /api/saved/j1` | `200` and the saved jobs left. Removing a job that is not saved is fine. |
+| ![No saved jobs yet](docs/empty.png) | ![Two saved jobs](docs/saved.png) |
 
-Errors come back as `{ "error": "..." }` with a clear message:
-`404` for an unknown job id (`No job with id "nope"`), `400` for a body that is not JSON or has
-no `jobId`, `413` for a body over 10 KB. The page shows these messages above the lists.
-
-### Run it and the tests
+## Run it and the tests
 
 ```
 npm start      # then open http://localhost:3000
 npm test       # 20 tests
 ```
 
-- `test/saved.test.js`: the store. Adding twice keeps one copy, remove works, ids survive a new
-  store on the same file (a restart), saves made at the same time are not lost, a broken file
-  gives an error.
-- `test/api.test.js`: the HTTP API, started on a free port with its own temporary saved file,
-  so tests never touch your real `data/saved.json`. Covers save, list, duplicate, unknown id,
-  bad bodies, delete, and a restart.
+`test/saved.test.js` tests the file store. `test/api.test.js` tests the HTTP API on a free port
+with a temporary file, so it never touches real saved data.
 
-### One decision and why
+## One decision and why
 
-**The file stores only job ids, and the API joins them with `jobs.json` when it answers.**
-Copying the whole job into the saved file would go stale if a job's stipend or title changed,
-and would keep showing a job that had been taken down. Storing ids keeps one source of truth.
-If a saved id is no longer in `jobs.json`, it is simply left out of the list.
+The file stores only job ids, and the API looks up the details in `jobs.json` when it answers.
+Copying whole jobs would go stale if a title or stipend changed. Writes also go through a queue
+and a temp-file rename, so two quick clicks can't overwrite each other and a crash can't leave a
+broken file.
 
-A smaller decision in the same spirit: writes to the file go through a queue, one at a time, and
-each write goes to a temp file that is then renamed over the real one. Two quick clicks cannot
-overwrite each other, and a crash mid-write cannot leave half a JSON file. A test checks the first.
+## What I would do next
 
-### What I would do next
+- Saved jobs per student once there are logins.
+- SQLite instead of one JSON file when there are many users.
+- Browser tests for the page (it was checked by hand).
 
-- **Saved jobs per student.** Right now everyone shares one list. With logins, the file would
-  become a map from student id to job ids (or a small database table).
-- **A database** such as SQLite once there are many students, instead of rewriting one file.
-- **Browser tests** for the page (for example with Playwright). The page was checked by hand;
-  only the API and store have automated tests.
-- Let the Save button undo a save, and show a count of saved jobs in the heading.
+## Use of tools
 
-### Use of tools
-
-The saved jobs code, tests and this section were written with an AI coding assistant
-(Claude Code). I reviewed the code, ran the tests, and checked the page by hand in a browser:
-save, reload, remove.
+The saved jobs code, tests and README were written with an AI coding assistant (Claude Code).
+I reviewed the code, ran the tests, and checked the page by hand in a browser.
