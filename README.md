@@ -46,5 +46,5 @@ broken file.
 - **Node.js 22** (`node:http`, `node:fs`, `node:test`). No packages.
 - **Git and GitHub** for version control.
 - **Chrome** to check the page by hand and take the screenshots.
-- **Claude Code** (AI assistant) drafted the saved jobs code, tests and README. I reviewed them,
+- **Claude** drafted the plan to implement the tasks. I reviewed them, saved jobs code, tests and README
   ran the tests, and checked save, reload and remove in the browser.
